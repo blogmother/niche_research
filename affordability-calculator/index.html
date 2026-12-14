@@ -316,7 +316,7 @@ tr.sub td:first-child{padding-left:24px}
         </div>
         <div class="notes">
           <p><strong>How the numbers work.</strong> The calculator finds the highest price at which the qualifying payment passes every test for the selected program. Principal and interest are always computed at the full note rate on the total loan, including any financed upfront MIP or funding fee. A temporary buydown is funded by a subsidy account and does not change the qualifying rate, so it is shown separately.</p>
-          <p><strong>Program defaults are starting points.</strong> FHA 31% / 43%, VA 41% total plus residual income, USDA 29% / 41%, and conventional 36% / 45% are common benchmarks. Automated underwriting (DU, LPA, FHA TOTAL Scorecard, GUS) can approve higher ratios with compensating factors, and lender overlays can be stricter.</p>
+          <p><strong>Program defaults are starting points.</strong> FHA 31% / 43%, VA 41% total plus residual income, USDA 29% / 41%, and conventional 45% total (Fannie Mae's manual-underwriting ceiling) are the published manual-underwriting limits. Automated underwriting (DU, LPA, FHA TOTAL Scorecard, GUS) can approve higher ratios with compensating factors, and lender overlays can be stricter.</p>
           <p><strong>Not included.</strong> Credit score, reserves, closing costs, seller concessions, county loan limits unless entered, condo or manufactured-home rules, and property eligibility.</p>
           <p><strong>Estimates only.</strong> This is not a pre-approval. Program rules and fees change; confirm every figure with a lender against current agency guidelines.</p>
         </div>
@@ -362,7 +362,7 @@ tr.sub td:first-child{padding-left:24px}
     VA:   {front:0,  back:41, minDown:0,   note:"No down payment with full entitlement. Qualifies on a 41% total debt ratio benchmark and VA residual income (Northeast region table, which includes Pennsylvania)."},
     USDA: {front:29, back:41, minDown:0,   note:"No down payment. Property must be in an eligible rural area and household income must be at or under the county limit."},
     FHA:  {front:31, back:43, minDown:3.5, note:"3.5% minimum down with a 580+ credit score. Upfront MIP is financed and annual MIP is added to the payment."},
-    Conventional: {front:0, back:45, minDown:3, note:"3% minimum down for eligible first-time-buyer programs, 5% otherwise. PMI applies above 80% loan-to-value."}
+    Conventional: {front:0, back:45, minDown:3, note:"3% minimum down when at least one borrower is a first-time homebuyer, or with HomeReady (income at or under 80% of area median, no first-time-buyer requirement); 5% otherwise. PMI applies above 80% loan-to-value."}
   };
   // VA residual income, loans of $80,000 and above, Northeast region (38 CFR 36.4340). Family sizes 1-5; +$80 each above 5.
   const VA_RESID_NE = [450, 755, 909, 1025, 1062];
@@ -467,9 +467,9 @@ tr.sub td:first-child{padding-left:24px}
     $("progNote").textContent = PROG[prog].note;
     $("dtiNote").textContent = prog==="VA"
       ? "VA has no housing-ratio test. Both the 41% total ratio and residual income must pass here; above 41% needs residual income at least 20% over the table."
-      : prog==="Conventional" ? "Conventional loans have no required housing ratio; DU can approve total ratios up to 50%."
-      : prog==="USDA" ? "GUS can accept higher ratios with compensating factors." : "FHA TOTAL Scorecard approvals can exceed these manual-underwriting benchmarks.";
-    $("minDownHint").textContent = prog==="VA"||prog==="USDA" ? "0% allowed" : prog==="FHA" ? "3.5% at 580+ credit" : "3% first-time buyer, else 5%";
+      : prog==="Conventional" ? "Conventional loans have no housing-ratio test. 45% is Fannie Mae's manual-underwriting ceiling (36% base, up to 45% with the credit score and reserves in its Eligibility Matrix); DU can approve up to 50%."
+      : prog==="USDA" ? "GUS Accept files need no ratio waiver. Refer or manually underwritten files can be waived up to 32% / 44% with 680+ credit scores and a documented compensating factor." : "31% / 43% is HUD's manual-underwriting limit with no compensating factors. Manual files can reach 37% / 47% or 40% / 50% with documented compensating factors (580+ credit). TOTAL Scorecard Accept files are not bound by this manual-underwriting matrix.";
+    $("minDownHint").textContent = prog==="VA"||prog==="USDA" ? "0% allowed" : prog==="FHA" ? "3.5% at 580+ credit" : "3% first-time buyer or HomeReady, else 5%";
 
     const msgs = [];
     if (x.inc <= 0) msgs.push(["warn","Enter gross monthly income to see a result."]);
