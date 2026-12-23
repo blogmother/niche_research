@@ -362,7 +362,7 @@ tr.sub td:first-child{padding-left:24px}
     VA:   {front:0,  back:41, minDown:0,   note:"No down payment with full entitlement. Qualifies on a 41% total debt ratio benchmark and VA residual income (Northeast region table, which includes Pennsylvania)."},
     USDA: {front:29, back:41, minDown:0,   note:"No down payment. Property must be in an eligible rural area and household income must be at or under the county limit."},
     FHA:  {front:31, back:43, minDown:3.5, note:"3.5% minimum down with a 580+ credit score. Upfront MIP is financed and annual MIP is added to the payment."},
-    Conventional: {front:0, back:45, minDown:3, note:"3% minimum down when at least one borrower is a first-time homebuyer, or with HomeReady (income at or under 80% of area median, no first-time-buyer requirement); 5% otherwise. PMI applies above 80% loan-to-value."}
+    Conventional: {front:0, back:45, minDown:3, note:"3% minimum down when at least one borrower is a first-time homebuyer, or with HomeReady (income at or under 80% of area median, no first-time-buyer requirement); 5% otherwise. Above 95% loan-to-value, Fannie Mae requires DU approval. PMI applies above 80% loan-to-value."}
   };
   // VA residual income, loans of $80,000 and above, Northeast region (38 CFR 36.4340). Family sizes 1-5; +$80 each above 5.
   const VA_RESID_NE = [450, 755, 909, 1025, 1062];
@@ -556,6 +556,8 @@ tr.sub td:first-child{padding-left:24px}
     if (prog==="VA" && x.cash < 0.01) msgs.push(["warn","Zero down assumes full VA entitlement. With reduced entitlement, the lender may require a down payment."]);
     if (prog==="VA" && s.resid >= s.residReq*1.2) msgs.push(["warn", `Residual income at this price is ${usd(s.resid)}, at least 20% over the ${usd(s.residReq)} VA table figure. VA lets a lender approve a total ratio above 41% in that case without a supervisory justification; raise the total debt ratio limit to model it.`]);
     if (prog==="Conventional" && s.ltv > 97) msgs.push(["bad","Loan-to-value is above 97%, the conventional maximum."]);
+    else if (prog==="Conventional" && s.ltv > 95) msgs.push(["warn","Loan-to-value is above 95%. Fannie Mae requires DU approval at this level; its manual underwriting stops at 95%."]);
+    if (prog==="USDA" && x.bd === 3) msgs.push(["bad","USDA does not allow a 3-2-1 buydown. The rate can be bought down no more than 2 points below the note rate, so use a 2-1 or 1-0."]);
     if (prog==="FHA" && x.amip===null) $("amipHint").textContent = `Using ${pct(s.miRate,2)} (LTV ${pct(s.ltv,1)}, base ${s.base>726200?"above":"at or under"} $726,200)`;
     else if (prog==="FHA") $("amipHint").textContent = "Override in use. Clear to use the LTV table.";
     if (prog==="VA") $("vaffHint").textContent = `Fee at this price: ${pct(s.upfrontPct,2)} of base loan`;
